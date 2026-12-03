@@ -7,45 +7,37 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData.dark(),
-      title: 'Material App',
-      home: Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.pink,
-          title: Center(child: const Text('Material App Bar')),
-        ),
-        body: Body(),
-      ),
-    );
+    return MaterialApp(title: 'Material App', home: Body());
   }
-
 }
 
 class Body extends StatelessWidget {
-  const Body({super.key});
+  List<String> list = List.generate(10, (index) => 'This is index $index');
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          PopupMenuButton(
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                child: Text('Settings'),
-                onTap: () => print('Settings tapped'),
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color.fromARGB(255, 72, 189, 43),
+        title: const Center(child: Text('Material App')),
+      ),
+      body: ListView.builder(
+        itemCount: list.length,
+        itemBuilder: (context, index) {
+          return Card(
+            color: Colors.deepOrange,
+            shape: Border.all(),
+            margin: EdgeInsets.all(8.0),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: Colors.white,
+                child: Text(index.toString()),
               ),
-              PopupMenuItem(
-                child: Text('Item 2'),
-                onTap: () => print('Item 2 tapped'),
-              ),
-            ],
-
-            // child: const Text('Elevated Button'),
-          ),
-        ],
+              title: Text(list[index]),
+              subtitle: Text('This is subtitle $index'),
+            ),
+          );
+        },
       ),
     );
   }
