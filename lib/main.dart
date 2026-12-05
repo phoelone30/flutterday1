@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const MyApp());
+void main() => runApp(MyApp());
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -12,15 +12,26 @@ class MyApp extends StatelessWidget {
 }
 
 class Body extends StatelessWidget {
-  List<String> list = List<String>.generate(10, (index) => 'Item $index');
+  List<String> list = List.generate(10, (index) => 'item $index');
 
   String? query = '', selectedResult = '';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Customer App'),
+        backgroundColor: Color.fromARGB(255, 82, 184, 158),
+        title: const Center(
+          child: Text(
+            strutStyle: StrutStyle(height: 1.2),
+            style: TextStyle(fontSize: 20),
+            'Fastest Food Delivery',
+          ),
+        ),
         leading: IconButton(
+          style: ButtonStyle(
+            foregroundColor: MaterialStateProperty.all(Colors.white),
+          ),
           icon: const Icon(Icons.search),
           onPressed: () {
             showSearch(context: context, delegate: DataSearchDelegate(list));
@@ -33,12 +44,17 @@ class Body extends StatelessWidget {
           itemCount: 10,
           itemBuilder: (BuildContext context, int index) {
             return Card(
-              color: Colors.deepOrange,
+              color: const Color.fromARGB(255, 37, 175, 46),
               shape: Border.all(),
-              margin: const EdgeInsets.all(8.0),
+              margin: const EdgeInsets.all(9.0),
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.pushNamed(context, '/second');
+                  AlertDialog(
+                    icon: Icon(Icons.account_box_sharp),
+                    iconColor: Colors.deepOrange,
+                    iconPadding: EdgeInsets.all(8.0),
+                    title: Text('want to see'),
+                  );
                 },
                 child: const Text('Item'),
               ),
@@ -50,40 +66,93 @@ class Body extends StatelessWidget {
   }
 }
 
-class DataSearchDelegate extends SearchDelegate<String> {
-  DataSearchDelegate(this.items);
+class DataSearchDelegate extends SearchDelegate {
+  DataSearchDelegate(this.item);
 
-  final List<String> items;
-
-  List<String> get _matches => items
-      .where((item) => item.toLowerCase().contains(query.toLowerCase()))
-      .toList();
+  final List<String> item;
 
   @override
-  List<Widget> buildActions(BuildContext context) => [
-    IconButton(icon: const Icon(Icons.clear), onPressed: () => query = ''),
-  ];
+  List<Widget>? buildActions(BuildContext context) {
+    return [
+      IconButton(
+        icon: const Icon(Icons.clear),
+        onPressed: () {
+          query = '';
+        },
+      ),
+    ];
+  }
 
   @override
-  Widget buildLeading(BuildContext context) => IconButton(
-    icon: const Icon(Icons.arrow_back),
-    onPressed: () => close(context, ''),
-  );
+  Widget? buildLeading(BuildContext context) {
+    return IconButton(
+      icon: const Icon(Icons.arrow_back),
+      onPressed: () {
+        close(context, '');
+      },
+    );
+  }
 
   @override
-  Widget buildResults(BuildContext context) => _buildItemList(context);
+  Widget buildResults(BuildContext context) {
+    return Center(child: Text(query));
+  }
 
   @override
-  Widget buildSuggestions(BuildContext context) => _buildItemList(context);
+  Widget buildSuggestions(BuildContext context) {
+    final suggestions = item
+        .where((item) => item.toLowerCase().contains(query.toLowerCase()))
+        .toList();
 
-  Widget _buildItemList(BuildContext context) {
-    final matches = _matches;
     return ListView.builder(
-      itemCount: matches.length,
+      itemCount: suggestions.length,
       itemBuilder: (context, index) {
-        final item = matches[index];
-        return ListTile(title: Text(item), onTap: () => close(context, item));
+        final suggestion = suggestions[index];
+        return ListTile(
+          title: Text(suggestion),
+          onTap: () {
+            query = suggestion;
+            showResults(context);
+          },
+        );
       },
     );
   }
 }
+
+// DataSearchDelegate(this.items);
+
+// final List<String> items;
+
+// List<String> get _matches => items
+//     .where((item) => item.toLowerCase().contains(query.toLowerCase()))
+//     .toList();
+
+//   @override
+//   List<Widget> buildActions(BuildContext context) => [
+//     IconButton(icon: const Icon(Icons.clear), onPressed: () => query = ''),
+//   ];
+
+//   @override
+//   Widget buildLeading(BuildContext context) => IconButton(
+//     icon: const Icon(Icons.arrow_back),
+//     onPressed: () => close(context, ''),
+//   );
+
+//   @override
+//   Widget buildResults(BuildContext context) => _buildItemList(context);
+
+//   @override
+//   Widget buildSuggestions(BuildContext context) => _buildItemList(context);
+
+//   Widget _buildItemList(BuildContext context) {
+//     final suggested = _matches;
+//     return ListView.builder(
+//       itemCount: suggested.length,
+//       itemBuilder: (context, index) {
+//         final item = suggested[index];
+//         return ListTile(title: Text(item), onTap: () => close(context, item));
+//       },
+//     );
+//   }
+// }
